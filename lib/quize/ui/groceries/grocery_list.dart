@@ -11,6 +11,7 @@ class GroceryList extends StatefulWidget {
 }
 
 class _GroceryListState extends State<GroceryList> {
+  int currentTapIndex = 0;
 
   void onCreate() async {
     // Navigate to the form screen using the Navigator push
@@ -27,6 +28,74 @@ class _GroceryListState extends State<GroceryList> {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Your Groceries'),
+        actions: [IconButton(onPressed: onCreate, icon: const Icon(Icons.add))],
+      ),
+      body: IndexedStack(index: currentTapIndex, children: [GroceryTap(), SearchTap()]),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: currentTapIndex,
+        onTap: (index){
+          setState(() {
+            currentTapIndex = index;
+          });
+        },
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.local_grocery_store), label: 'Groceries'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search')
+        ]
+      )
+    );
+  }
+}
+
+class SearchTap extends StatefulWidget {
+  const SearchTap({super.key});
+
+  @override
+  State<SearchTap> createState() => _SearchTapState();
+}
+
+class _SearchTapState extends State<SearchTap> {
+  String searchValue = "";
+
+  void onSearch(String value) {
+    setState(() {
+      searchValue = value;
+    });
+  }
+
+  List<Grocery> get filterSearch{
+    List<Grocery> searchResult = [];
+    for(Grocery grocery in dummyGroceryItems){
+      searchResult.add(grocery);
+    }
+    return searchResult;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.all(10),
+      child: Column(
+        children: [
+          TextField(onChanged: onSearch,),
+          Expanded(child: ListView.builder(
+            itemCount: filterSearch.length,
+            itemBuilder: (context, index) => GroceryTile(grocery: dummyGroceryItems[index]),
+          ))
+        ]
+      ),
+    );
+  }
+}
+
+class GroceryTap extends StatelessWidget {
+  const GroceryTap({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     Widget content = const Center(child: Text('No items added yet.'));
 
     if (dummyGroceryItems.isNotEmpty) {
@@ -37,14 +106,7 @@ class _GroceryListState extends State<GroceryList> {
             GroceryTile(grocery: dummyGroceryItems[index]),
       );
     }
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Your Groceries'),
-        actions: [IconButton(onPressed: onCreate, icon: const Icon(Icons.add))],
-      ),
-      body: content,
-    );
+    return content;
   }
 }
 
